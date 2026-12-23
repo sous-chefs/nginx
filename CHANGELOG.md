@@ -5,6 +5,14 @@ This file is used to list changes made in each version of the nginx cookbook.
 Standardise files with files in sous-chefs/repo-management
 Standardise files with files in sous-chefs/repo-management
 
+## [12.4.0](https://github.com/sous-chefs/nginx/compare/v12.3.4...v12.4.0) (2026-12-23)
+
+
+### Features
+
+* manage multi-server sites and reconcile nginx configuration files ([#682](https://github.com/sous-chefs/nginx/issues/682)) ([9f9b799](https://github.com/sous-chefs/nginx/commit/9f9b799063ef2831befedb7f2043a17f74aec44b))
+* tune nginx workers and keep disabled sites stable ([#684](https://github.com/sous-chefs/nginx/issues/684)) ([e68eee2](https://github.com/sous-chefs/nginx/commit/e68eee2485013805e68168270030065a8c3452dc))
+
 ## [12.3.4](https://github.com/sous-chefs/nginx/compare/v12.3.3...v12.3.4) (2026-09-14)
 
 
