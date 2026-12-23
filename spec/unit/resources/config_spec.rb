@@ -79,4 +79,16 @@ describe 'nginx_config' do
     it { is_expected.to create_directory('/etc/nginx/conf.d').with_mode('0750') }
     it { is_expected.to create_directory('/etc/nginx/conf.http.d').with_mode('0750') }
   end
+
+  context 'removing a custom configuration' do
+    recipe do
+      nginx_config 'other' do
+        config_file '/srv/nginx/custom.conf'
+        action :delete
+      end
+    end
+
+    it { is_expected.to delete_file('/srv/nginx/custom.conf') }
+    it { is_expected.not_to delete_file('/etc/nginx/nginx.conf') }
+  end
 end

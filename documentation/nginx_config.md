@@ -58,3 +58,8 @@ nginx_config 'nginx' do
   notifies :reload, 'nginx_service[nginx]', :delayed
 end
 ```
+
+## Custom paths
+
+Deletion respects `config_file`. Removing a custom instance leaves
+the default nginx.conf in place.

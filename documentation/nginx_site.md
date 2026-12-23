@@ -9,6 +9,10 @@
 - `:enable` - Enable a pre-existing configuration file
 - `:disable` - Disable a pre-existing configuration file
 
+Site names accept an optional `.conf` suffix. The filename `list.conf` is
+reserved for the generated include list. Deletion removes both the active
+file and any disabled copy.
+
 ## Properties
 
 | Name               | Type          | Default                  | Description                                               |
@@ -66,5 +70,26 @@ nginx_site 'test_site_disabled' do
   )
   action [:create, :disable]
   notifies :reload, 'nginx_service[nginx]', :delayed
+end
+```
+
+## Multiple servers and log destinations
+
+The default template accepts either one server hash or an array of servers.
+A scalar server name works like a single-item array for default log paths.
+Set `access_log` to false to disable request logging. Both log directives
+accept arrays for multiple destinations. HTTP options can repeat through
+arrays. Use nil for a standalone map directive such as `hostnames`.
+
+```ruby
+nginx_site 'pair.conf' do
+  variables(
+    'server' => [
+      { 'listen' => '80', 'server_name' => 'app.example.org', 'access_log' => false },
+      { 'listen' => '8080', 'server_name' => 'api.example.org', 'access_log' => ['/var/log/api', '/var/log/extra combined'] },
+    ],
+    'map' => { '$host $region' => { 'hostnames' => nil, 'default' => 'eu' } },
+    'options' => { 'add_header' => ['X-One 1', 'X-Two 2'] }
+  )
 end
 ```
