@@ -30,7 +30,8 @@ describe 'nginx_site' do
     end
 
     it { is_expected.to create_template('/etc/nginx/conf.http.d/default.conf').with_source('default-site.erb') }
-    it { is_expected.to create_template('/etc/nginx/conf.http.d/disabled.conf').with_source('default-site.erb') }
+    it { is_expected.to delete_file('/etc/nginx/conf.http.d/disabled.conf') }
+    it { is_expected.to create_template('/etc/nginx/conf.http.d/disabled.conf.disabled').with_source('default-site.erb') }
     it { is_expected.to nothing_ruby_block('Disable site disabled') }
     it { is_expected.to create_template('/etc/nginx/conf.http.d/list.conf').with_source('list.conf.erb') }
   end

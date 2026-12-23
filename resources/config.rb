@@ -89,6 +89,22 @@ property :worker_processes, [Integer, String],
           coerce: proc { |v| v.is_a?(Integer) ? v.to_s : v },
           default: 'auto'
 
+property :worker_rlimit_nofile, Integer,
+          description: 'Maximum open file descriptors per worker.',
+          callbacks: { 'must be positive' => proc(&:positive?) }
+
+property :multi_accept, String,
+          description: 'Accept all pending connections in one event.',
+          equal_to: %w(on off)
+
+property :keepalive_requests, Integer,
+          description: 'Maximum requests per HTTP keep-alive connection.',
+          callbacks: { 'must be positive' => proc(&:positive?) }
+
+property :server_tokens, String,
+          description: 'Control the nginx version in HTTP responses.',
+          equal_to: %w(on off build)
+
 property :worker_connections, [Integer, String],
           description: 'The maximum number of simultaneous connections that can be opened by a worker process.',
           coerce: proc { |v| v.is_a?(Integer) ? v.to_s : v },
@@ -206,6 +222,10 @@ action :create do
       process_user: new_resource.process_user,
       process_group: new_resource.process_group,
       worker_processes: new_resource.worker_processes,
+      worker_rlimit_nofile: new_resource.worker_rlimit_nofile,
+      multi_accept: new_resource.multi_accept,
+      keepalive_requests: new_resource.keepalive_requests,
+      server_tokens: new_resource.server_tokens,
       pid: nginx_pid_file,
       worker_connections: new_resource.worker_connections,
       sendfile: new_resource.sendfile,

@@ -27,6 +27,10 @@
 | `process_user`          | String          | `www-data` (Debian) or `nginx` | Nginx run-as user.                                                                     |
 | `process_group`         | String          | `www-data` (Debian) or `nginx` | Nginx run-as group.                                                                    |
 | `worker_processes`      | Integer, String | `auto`                         | The number of worker processes.                                                        |
+| `worker_rlimit_nofile`  | Integer         | Omitted                        | Maximum open file descriptors per worker.                                              |
+| `multi_accept`          | String          | Omitted                        | Accept all pending connections in one event. Use `on` or `off`.                        |
+| `keepalive_requests`    | Integer         | Omitted                        | Maximum requests per HTTP keep-alive connection.                                       |
+| `server_tokens`         | String          | Omitted                        | Show the nginx version in HTTP responses. Use `on`, `off` or `build`.                  |
 | `worker_connections`    | Integer, String | `1_024`                        | The maximum number of simultaneous connections that can be opened by a worker process. |
 | `sendfile`              | String          | `on`                           | Enables or disables the use of sendfile().                                             |
 | `tcp_nopush`            | String          | `on`                           | Enables or disables the use of the TCP_CORK socket option on Linux.                    |

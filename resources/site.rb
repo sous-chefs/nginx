@@ -83,7 +83,9 @@ action :create do
     action :create
   end unless ::Dir.exist?(new_resource.conf_dir)
 
-  template config_file do
+  # Manage the final path directly so a disabled site stays unchanged on the next converge.
+  create_disabled = new_resource.action == [:create, :disable]
+  template(create_disabled ? config_file_disabled : config_file) do
     cookbook new_resource.cookbook
     source   new_resource.template
 
@@ -101,7 +103,13 @@ action :create do
     action :create
   end
 
-  add_to_list_resource if new_resource.list
+  if create_disabled
+    file config_file do
+      action :delete
+    end
+  elsif new_resource.list
+    add_to_list_resource
+  end
 end
 
 action :delete do

@@ -4,6 +4,9 @@
 
 user                  <%= @process_user %><% if @process_group != @process_user %> <%= @process_group %><% end %>;
 worker_processes      <%= @worker_processes %>;
+<% if @worker_rlimit_nofile -%>
+worker_rlimit_nofile <%= @worker_rlimit_nofile %>;
+<% end -%>
 error_log             <%= @nginx_log_dir %>/error.log;
 pid                   <%= @pid %>;
 
@@ -15,6 +18,9 @@ include               /usr/share/nginx/modules/*.conf;
 <% end -%>
 
 events {
+<% if @multi_accept -%>
+  multi_accept <%= @multi_accept %>;
+<% end -%>
   worker_connections  <%= @worker_connections %>;
 }
 
@@ -29,6 +35,12 @@ http {
   tcp_nopush          <%= @tcp_nopush %>;
   tcp_nodelay         <%= @tcp_nodelay %>;
   keepalive_timeout   <%= @keepalive_timeout %>;
+<% if @keepalive_requests -%>
+  keepalive_requests <%= @keepalive_requests %>;
+<% end -%>
+<% if @server_tokens -%>
+  server_tokens <%= @server_tokens %>;
+<% end -%>
   types_hash_max_size <%= @types_hash_max_size %>;
 
   include             <%= @nginx_dir %>/mime.types;
