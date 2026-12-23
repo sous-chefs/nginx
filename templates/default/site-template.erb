@@ -18,42 +18,44 @@ upstream <%= name %> {
 }
 <% end -%>
 <% end -%>
-<% unless nil_or_empty?(@server) -%>
+<% servers = @server.is_a?(Array) ? @server : [@server] -%>
+<% servers.each do |site| -%>
+<% next if nil_or_empty?(site) -%>
 
 # Server
 # <%= @name %>
 server {
-  <% Array(@server.fetch('listen')).each do |listener| %>
+  <% Array(site.fetch('listen')).each do |listener| %>
   listen <%= listener %>;
   <% end %>
 
-  server_name <%= Array(@server.fetch('server_name')).join(' ') %>;
-  <% if nil_or_empty?(@server.dig('extra_options', 'root')) -%>
+  server_name <%= Array(site.fetch('server_name')).join(' ') %>;
+  <% if nil_or_empty?(site.dig('extra_options', 'root')) -%>
   root /usr/share/nginx/html;
   <% end -%>
-  <% unless nil_or_empty?(@server.dig('ssl')) -%>
+  <% unless nil_or_empty?(site.dig('ssl')) -%>
 
-  <% @server['ssl'].each do |key, value| -%>
+  <% site['ssl'].each do |key, value| -%>
   <%= key %> <%= value %>;
   <% end -%>
   <% end -%>
-  <% unless nil_or_empty?(@server.dig('includes')) -%>
+  <% unless nil_or_empty?(site.dig('includes')) -%>
 
-  <% Array(@server['includes']).each do |include| -%>
+  <% Array(site['includes']).each do |include| -%>
   include <%= include %>;
   <% end -%>
   <% end -%>
-  <% unless nil_or_empty?(@server.dig('extra_options')) -%>
+  <% unless nil_or_empty?(site.dig('extra_options')) -%>
 
-  <% @server['extra_options'].each do |key, value| -%>
+  <% site['extra_options'].each do |key, value| -%>
   <% Array(value).each do |val| -%>
   <%= key %> <%= val %>;
   <% end -%>
   <% end -%>
   <% end -%>
-  <% unless nil_or_empty?(@server.dig('locations')) -%>
+  <% unless nil_or_empty?(site.dig('locations')) -%>
 
-  <% @server['locations'].each do |location, options| -%>
+  <% site['locations'].each do |location, options| -%>
   location <%= location %> {
     <% unless nil_or_empty?(options) -%>
     <% options.each do |option, value| -%>
@@ -70,15 +72,16 @@ server {
   <% end -%>
   <% end -%>
 
-  <% if nil_or_empty?(@server.dig('access_log')) -%>
-  access_log /var/log/nginx/site-<%= @server.fetch('server_name').first %>-access.log;
+  <% %w(access error).each do |kind| -%>
+  <% logs = site["#{kind}_log"] -%>
+  <% logs = 'off' if kind == 'access' && logs == false -%>
+  <% if nil_or_empty?(logs) -%>
+  <%= kind %>_log /var/log/nginx/site-<%= Array(site.fetch('server_name')).first %>-<%= kind %>.log;
   <% else -%>
-  access_log <%= @server['access_log'] %>;
+  <% Array(logs).each do |destination| -%>
+  <%= kind %>_log <%= destination %>;
   <% end -%>
-  <% if nil_or_empty?(@server.dig('error_log')) -%>
-  error_log /var/log/nginx/site-<%= @server.fetch('server_name').first %>-error.log;
-  <% else -%>
-  error_log <%= @server['error_log'] %>;
+  <% end -%>
   <% end -%>
 }
 <% end -%>
@@ -88,7 +91,7 @@ server {
 <% @map.each do |name, hostnames| -%>
 map <%= name %> {
 <% hostnames.each do |hostname, option| -%>
-  <%= hostname %> <%= option %>;
+  <%= hostname %><%= " #{option}" unless option.nil? %>;
 <% end -%>
 }
 <% end -%>
@@ -97,6 +100,8 @@ map <%= name %> {
 
 # Options
 <% @options.each do |option, value| -%>
-<%= option %> <%= value %>;
+<% Array(value).each do |entry| -%>
+<%= option %> <%= entry %>;
+<% end -%>
 <% end -%>
 <% end -%>

@@ -218,7 +218,7 @@ action :create do
 end
 
 action :delete do
-  file ::File.join(nginx_dir, 'nginx.conf') do
+  file new_resource.config_file do
     action :delete
   end
 end

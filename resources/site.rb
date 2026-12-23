@@ -47,10 +47,6 @@ property :folder_mode, String,
           description: 'Folder mode',
           default: '0750'
 
-property :folder_mode, String,
-          description: 'Folder mode',
-          default: '0750'
-
 property :variables, Hash,
           description: 'Additional variables to include in site template.',
           default: {}
@@ -67,7 +63,10 @@ action_class do
   include Nginx::Cookbook::ResourceHelpers
 
   def config_file
-    ::File.join(new_resource.conf_dir, "#{new_resource.name}.conf")
+    basename = new_resource.name.delete_suffix('.conf')
+    raise ArgumentError, 'list.conf is reserved for the site include list' if basename == 'list'
+
+    ::File.join(new_resource.conf_dir, "#{basename}.conf")
   end
 
   def config_file_disabled
@@ -106,8 +105,10 @@ action :create do
 end
 
 action :delete do
-  file config_file do
-    action :delete
+  [config_file, config_file_disabled].each do |path|
+    file path do
+      action :delete
+    end
   end
 
   remove_from_list_resource if new_resource.list
