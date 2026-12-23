@@ -6,6 +6,10 @@ bash 'test_site_hosts_entry' do
 end
 
 nginx_config 'nginx' do
+  worker_rlimit_nofile 8192
+  multi_accept 'on'
+  keepalive_requests 100
+  server_tokens 'off'
   types_hash_max_size 2_048
   folder_mode '0755'
 

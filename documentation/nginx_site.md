@@ -93,3 +93,10 @@ nginx_site 'pair.conf' do
   )
 end
 ```
+
+## Create a disabled site
+
+Use `action [:create, :disable]` to render the disabled configuration directly
+and remove an existing active copy. Repeated runs leave an unchanged disabled
+site in place without triggering reload notifications. Use `:enable` to
+activate the saved configuration.
